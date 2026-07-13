@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated Payment Reminder Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #35424a;
+            color: #ffffff;
+            padding: 10px 0;
+            text-align: center;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            overflow: hidden;
+            padding: 20px;
+        }
+        h1 {
+            margin: 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px 0;
+            background: #35424a;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .button:hover {
+            background: #45a049;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #35424a;
+            color: #ffffff;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Automated Payment Reminder Tool</h1>
+    </header>
+    <div class="container">
+        <h2>Welcome to the Payment Reminder Tool</h2>
+        <p>Effortlessly manage your overdue invoices and send reminders to your clients.</p>
+        <a href="{{ url_for('auth.signup') }}" class="button">Sign Up</a>
+        <a href="{{ url_for('auth.login') }}" class="button">Log In</a>
+    </div>
+    <footer>
+        <p>&copy; 2023 Automated Payment Reminder Tool</p>
+    </footer>
+</body>
+</html>
