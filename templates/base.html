@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jewelry Order Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-xl font-bold">Jewelry Order Tracker</h1>
+                    </div>
+                </div>
+                <div class="hidden md:flex md:items-center md:justify-between">
+                    <div class="flex space-x-4">
+                        {% if session['user_id'] %}
+                            <a href="{{ url_for('dashboard.dashboard') }}" class="text-gray-900 hover:text-blue-500">Dashboard</a>
+                            <form action="{{ url_for('auth.logout') }}" method="post">
+                                <button type="submit" class="text-gray-900 hover:text-blue-500">Logout ({{ session['username'] }})</button>
+                            </form>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="text-gray-900 hover:text-blue-500">Login</a>
+                            <a href="{{ url_for('auth.signup') }}" class="text-gray-900 hover:text-blue-500">Sign Up</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto mt-4">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="bg-red-500 text-white p-4 rounded">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
