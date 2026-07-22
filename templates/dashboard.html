@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto mt-10">
+    <h2 class="text-2xl font-bold mb-6">Dashboard</h2>
+    
+    <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-semibold mb-4">Overview</h3>
+        <p class="text-gray-700">Welcome to your dashboard! Here you can manage your orders and view statistics.</p>
+    </div>
+
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h3 class="text-lg font-semibold mb-4">Recent Orders</h3>
+        <table class="min-w-full bg-white">
+            <thead>
+                <tr class="w-full bg-gray-200 text-gray-600 uppercase text-sm leading-normal">
+                    <th class="py-3 px-6 text-left">Order ID</th>
+                    <th class="py-3 px-6 text-left">Customer</th>
+                    <th class="py-3 px-6 text-left">Status</th>
+                    <th class="py-3 px-6 text-left">Date</th>
+                </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm font-light">
+                <tr class="border-b border-gray-200 hover:bg-gray-100">
+                    <td class="py-3 px-6">#12345</td>
+                    <td class="py-3 px-6">John Doe</td>
+                    <td class="py-3 px-6">Shipped</td>
+                    <td class="py-3 px-6">2023-10-01</td>
+                </tr>
+                <tr class="border-b border-gray-200 hover:bg-gray-100">
+                    <td class="py-3 px-6">#12346</td>
+                    <td class="py-3 px-6">Jane Smith</td>
+                    <td class="py-3 px-6">Pending</td>
+                    <td class="py-3 px-6">2023-10-02</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
