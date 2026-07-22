@@ -5,6 +5,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your App</title>
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <h1 class="text-xl font-bold">Your App</h1>
+        </div>
+    </nav>
+    <main class="container mx-auto mt-5">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your App</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your App</title>
     <title>Jewelry App</title>
