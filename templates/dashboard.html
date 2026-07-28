@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="max-w-7xl mx-auto bg-white p-8 rounded-lg shadow-md">
+        <h2 class="text-2xl font-bold mb-6">Dashboard</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-blue-100 p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Active Orders</h3>
+                <p class="text-2xl">5</p>
+            </div>
+            <div class="bg-green-100 p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Materials in Stock</h3>
+                <p class="text-2xl">20</p>
+            </div>
+            <div class="bg-yellow-100 p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Overdue Payments</h3>
+                <p class="text-2xl">2</p>
+            </div>
+            <div class="bg-red-100 p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Pending Orders</h3>
+                <p class="text-2xl">3</p>
+            </div>
+        </div>
+        <h3 class="text-xl font-semibold mb-4">Order Details</h3>
+        <table class="min-w-full bg-white border border-gray-300">
+            <thead>
+                <tr>
+                    <th class="border px-4 py-2">Order ID</th>
+                    <th class="border px-4 py-2">Customer</th>
+                    <th class="border px-4 py-2">Status</th>
+                    <th class="border px-4 py-2">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="border px-4 py-2">#001</td>
+                    <td class="border px-4 py-2">Alice</td>
+                    <td class="border px-4 py-2">Completed</td>
+                    <td class="border px-4 py-2">$150</td>
+                </tr>
+                <tr>
+                    <td class="border px-4 py-2">#002</td>
+                    <td class="border px-4 py-2">Bob</td>
+                    <td class="border px-4 py-2">Pending</td>
+                    <td class="border px-4 py-2">$200</td>
+                </tr>
+                <!-- More rows can be added dynamically -->
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
