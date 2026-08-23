@@ -1,4 +1,75 @@
-document.addEventListener("DOMContentLoaded", function() {
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+
+const TransactionManager = () => {
+    const [transactions, setTransactions] = useState([]);
+    const [amount, setAmount] = useState('');
+    const [category, setCategory] = useState('');
+    const [date, setDate] = useState('');
+    const [editingTransaction, setEditingTransaction] = useState(null);
+
+    useEffect(() => {
+        fetchTransactions();
+    }, []);
+
+    const fetchTransactions = async () => {
+        const response = await axios.get('/expenses');
+        setTransactions(response.data);
+    };
+
+    const handleAddTransaction = async () => {
+        const newTransaction = { amount: parseInt(amount), category, date, user_id: 1 }; // Replace user_id with actual user ID
+        await axios.post('/expenses', newTransaction);
+        fetchTransactions();
+        resetForm();
+    };
+
+    const handleEditTransaction = async () => {
+        const updatedTransaction = { amount: parseInt(amount), category, date };
+        await axios.put(`/expenses/${editingTransaction.id}`, updatedTransaction);
+        fetchTransactions();
+        resetForm();
+    };
+
+    const handleDeleteTransaction = async (id) => {
+        await axios.delete(`/expenses/${id}`);
+        fetchTransactions();
+    };
+
+    const resetForm = () => {
+        setAmount('');
+        setCategory('');
+        setDate('');
+        setEditingTransaction(null);
+    };
+
+    return (
+        <div style={{ background: '#F7F9FC', padding: '20px' }}>
+            <h2 style={{ color: '#1D4ED8' }}>Transaction Manager</h2>
+            <form onSubmit={(e) => { e.preventDefault(); editingTransaction ? handleEditTransaction() : handleAddTransaction(); }}>
+                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (cents)" required />
+                <input type="text" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Category" required />
+                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+                <button type="submit">{editingTransaction ? 'Update' : 'Add'} Transaction</button>
+            </form>
+            <ul>
+                {transactions.map(transaction => (
+                    <li key={transaction.id}>
+                        {transaction.amount} - {transaction.category} - {transaction.date}
+                        <button onClick={() => { setEditingTransaction(transaction); setAmount(transaction.amount); setCategory(transaction.category); setDate(transaction.date); }}>Edit</button>
+                        <button onClick={() => handleDeleteTransaction(transaction.id)}>Delete</button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+};
+
+export default TransactionManager;
+  
+// Render the TransactionManager component
+import ReactDOM from 'react-dom';
+ReactDOM.render(<TransactionManager />, document.getElementById('root'));document.addEventListener("DOMContentLoaded", function() {
     const expenseForm = document.getElementById("expense-form");
     const amountInput = document.getElementById("amount");
     const categoryInput = document.getElementById("category");
