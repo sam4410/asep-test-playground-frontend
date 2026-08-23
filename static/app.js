@@ -1,6 +1,67 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
+const HabitLogger = () => {
+    const [habits, setHabits] = useState([]);
+    const [habitName, setHabitName] = useState('');
+    const [userId, setUserId] = useState(1); // Replace with actual user ID
+
+    useEffect(() => {
+        fetchHabits();
+    }, []);
+
+    const fetchHabits = async () => {
+        const response = await axios.get(`/habits?user_id=${userId}`);
+        setHabits(response.data);
+    };
+
+    const handleLogHabit = async () => {
+        const newHabit = { habit_name: habitName, user_id: userId };
+        await axios.post('/habits/log', newHabit);
+        fetchHabits();
+        resetForm();
+    };
+
+    const resetForm = () => {
+        setHabitName('');
+    };
+
+    return (
+        <div style={{ background: '#F6FBF8', padding: '20px', borderRadius: '8px', border: '1px solid #DCEEE5' }}>
+            <h2 style={{ fontFamily: 'Poppins', color: '#10B981' }}>Log Habit</h2>
+            <form onSubmit={(e) => { e.preventDefault(); handleLogHabit(); }}>
+                <input 
+                    type="text" 
+                    value={habitName} 
+                    onChange={(e) => setHabitName(e.target.value)} 
+                    placeholder="Habit Name" 
+                    required 
+                    style={{ marginBottom: '10px', padding: '10px', borderRadius: '5px', border: '1px solid #DCEEE5' }} 
+                />
+                <button 
+                    type="submit" 
+                    style={{ background: '#10B981', color: 'white', border: 'none', padding: '10px', borderRadius: '5px' }}>
+                    Log Habit
+                </button>
+            </form>
+            <ul>
+                {habits.map(habit => (
+                    <li key={habit.id} style={{ color: '#0F2A20' }}>
+                        {habit.name} - Streak: {habit.streak_count}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+};
+
+export default HabitLogger;
+
+// Render the HabitLogger component
+import ReactDOM from 'react-dom';
+ReactDOM.render(<HabitLogger />, document.getElementById('root'));import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+
 const TransactionManager = () => {
     const [transactions, setTransactions] = useState([]);
     const [amount, setAmount] = useState('');
