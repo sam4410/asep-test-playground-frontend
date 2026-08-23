@@ -1,4 +1,50 @@
-document.addEventListener("DOMContentLoaded", function() {
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+
+const Dashboard = () => {
+    const [totalSpent, setTotalSpent] = useState(0);
+    const [categoryBreakdown, setCategoryBreakdown] = useState({});
+    const userId = 1; // Replace with actual user ID from authentication context
+
+    useEffect(() => {
+        fetchDashboardData();
+    }, []);
+
+    const fetchDashboardData = async () => {
+        try {
+            const response = await axios.get(`/dashboard?user_id=${userId}`);
+            setTotalSpent(response.data.total_spent);
+            setCategoryBreakdown(response.data.category_breakdown);
+        } catch (error) {
+            console.error("Error fetching dashboard data:", error);
+        }
+    };
+
+    return (
+        <div style={{ background: '#F7F9FC', padding: '20px' }}>
+            <h2 style={{ color: '#1D4ED8' }}>Dashboard</h2>
+            <div style={{ marginBottom: '20px' }}>
+                <h3 style={{ color: '#0F172A' }}>Total Spent This Month: {totalSpent} cents</h3>
+            </div>
+            <div>
+                <h4 style={{ color: '#0F172A' }}>Category Breakdown:</h4>
+                <ul>
+                    {Object.entries(categoryBreakdown).map(([category, amount]) => (
+                        <li key={category} style={{ color: '#5B6B82' }}>
+                            {category}: {amount} cents
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+};
+
+export default Dashboard;
+
+// Render the Dashboard component
+import ReactDOM from 'react-dom';
+ReactDOM.render(<Dashboard />, document.getElementById('root'));document.addEventListener("DOMContentLoaded", function() {
     const dashboardContainer = document.getElementById("dashboard-container");
     
     function fetchExpenses() {
