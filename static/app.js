@@ -1,4 +1,47 @@
-const productListContainer = document.getElementById('product-list');
+const checkoutItemsContainer = document.getElementById('checkout-items');
+const checkoutTotalContainer = document.getElementById('checkout-total');
+const confirmCheckoutButton = document.getElementById('confirm-checkout-button');
+
+let cart = {}; // This should be populated from the shopping cart
+
+function updateCheckoutDisplay() {
+    checkoutItemsContainer.innerHTML = '';
+    let total = 0;
+    for (const [productId, quantity] of Object.entries(cart)) {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'checkout-item';
+        itemDiv.innerHTML = `
+            Product ID: ${productId} - Quantity: ${quantity}
+        `;
+        checkoutItemsContainer.appendChild(itemDiv);
+        total += quantity * 10; // Assuming a fixed price of $10 for simplicity
+    }
+    checkoutTotalContainer.innerText = `Total: $${total.toFixed(2)}`;
+}
+
+confirmCheckoutButton.addEventListener('click', () => {
+    const checkoutData = {};
+    for (const [productId, quantity] of Object.entries(cart)) {
+        checkoutData[productId] = quantity;
+    }
+    
+    fetch('/api/v1/checkout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(checkoutData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message);
+    })
+    .catch(error => {
+        console.error('Error during checkout:', error);
+    });
+});
+
+updateCheckoutDisplay();const productListContainer = document.getElementById('product-list');
 const searchInput = document.getElementById('search-input');
 
 function fetchProducts() {
