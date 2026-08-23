@@ -1,4 +1,32 @@
-const orderItemsContainer = document.getElementById('order-items');
+import axios from 'axios';
+
+const productList = document.getElementById('product-list');
+
+const fetchProducts = async () => {
+    try {
+        const response = await axios.get('/products');
+        displayProducts(response.data);
+    } catch (error) {
+        console.error("Error fetching products:", error);
+    }
+};
+
+const displayProducts = (products) => {
+    productList.innerHTML = '';
+    products.forEach(product => {
+        const productCard = document.createElement('div');
+        productCard.className = 'product-card';
+        productCard.innerHTML = `
+            <h2 class="product-title">${product.name}</h2>
+            <p>${product.description}</p>
+            <p class="product-price">$${product.price.toFixed(2)}</p>
+            <p>Stock: ${product.stock_quantity}</p>
+        `;
+        productList.appendChild(productCard);
+    });
+};
+
+fetchProducts();const orderItemsContainer = document.getElementById('order-items');
 
 function fetchOrderHistory() {
     fetch('/api/v1/orders') // Assuming there's an endpoint to get order history
