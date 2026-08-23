@@ -1,3 +1,80 @@
+const apiUrl = 'http://localhost:8000'; // Adjust based on your API URL
+
+document.addEventListener('DOMContentLoaded', () => {
+    const signupForm = document.getElementById('signup-form');
+    const loginForm = document.getElementById('login-form');
+    const habitForm = document.getElementById('habit-form');
+    const checkinForm = document.getElementById('checkin-form');
+    const progressButton = document.getElementById('progress-button');
+
+    signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = signupForm.username.value;
+        const password = signupForm.password.value;
+        await fetch(`${apiUrl}/signup`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password }),
+        });
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = loginForm.username.value;
+        const password = loginForm.password.value;
+        const response = await fetch(`${apiUrl}/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password }),
+        });
+        const data = await response.json();
+        localStorage.setItem('token', data.token); // Store token for authenticated requests
+    });
+
+    habitForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = habitForm.name.value;
+        const target_frequency = habitForm.target_frequency.value;
+        const token = localStorage.getItem('token');
+        await fetch(`${apiUrl}/habits`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({ name, target_frequency }),
+        });
+    });
+
+    checkinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const habitId = checkinForm.habit_id.value;
+        const token = localStorage.getItem('token');
+        await fetch(`${apiUrl}/habits/checkin/${habitId}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+        });
+    });
+
+    progressButton.addEventListener('click', async () => {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${apiUrl}/habits/progress`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+        });
+        const progress = await response.json();
+        console.log(progress); // Display progress in the UI as needed
+    });
+});
+
 const apiUrl = '/api/v1/quizzes';
 
 document.addEventListener('DOMContentLoaded', () => {
