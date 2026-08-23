@@ -1,4 +1,102 @@
-const API_BASE_URL = "http://localhost:8000/api/v1/tasks";
+const apiUrl = '/api/v1/quizzes';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const quizId = getQuizIdFromUrl();
+    const quizForm = document.getElementById('quiz-form');
+    quizForm.addEventListener('submit', (event) => takeQuiz(event, quizId));
+    loadInProgressQuiz(quizId);
+});
+
+function getQuizIdFromUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('quiz_id');
+}
+
+async function takeQuiz(event, quizId) {
+    event.preventDefault();
+
+    const answers = getAnswers();
+
+    const submissionData = {
+        answers: answers
+    };
+
+    try {
+        const response = await fetch(`${apiUrl}/${quizId}/take`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(submissionData)
+        });
+
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+
+        const result = await response.json();
+        alert(`Your score: ${result.score}`);
+        localStorage.removeItem(`quiz-${quizId}`); // Clear saved answers on submission
+    } catch (error) {
+        console.error('Error submitting quiz:', error);
+        alert('Failed to submit quiz. Please try again.');
+    }
+}
+
+function getAnswers() {
+    const answers = [];
+    const answerElements = document.querySelectorAll('.answer');
+
+    answerElements.forEach(answerElement => {
+        const questionId = answerElement.dataset.questionId;
+        const selectedAnswerId = answerElement.querySelector('input[type="radio"]:checked').value;
+
+        const answer = {
+            question_id: parseInt(questionId),
+            selected_answer_id: parseInt(selectedAnswerId)
+        };
+
+        answers.push(answer);
+    });
+
+    return answers;
+}
+
+function addAnswerOption(questionId) {
+    const answersContainer = document.getElementById(`answers-container-${questionId}`);
+    const answerIndex = answersContainer.children.length;
+
+    const answerHTML = `
+        <div class="answer" data-question-id="${questionId}">
+            <input type="radio" name="question-${questionId}" value="${answerIndex + 1}" required />
+            <input type="text" placeholder="Answer ${answerIndex + 1}" required />
+        </div>
+    `;
+
+    answersContainer.insertAdjacentHTML('beforeend', answerHTML);
+}
+
+function loadInProgressQuiz(quizId) {
+    const savedAnswers = JSON.parse(localStorage.getItem(`quiz-${quizId}`));
+    if (savedAnswers) {
+        savedAnswers.forEach(answer => {
+            const answerElement = document.querySelector(`.answer[data-question-id="${answer.question_id}"]`);
+            if (answerElement) {
+                const radioButton = answerElement.querySelector(`input[type="radio"][value="${answer.selected_answer_id}"]`);
+                if (radioButton) {
+                    radioButton.checked = true;
+                }
+            }
+        });
+    }
+}
+
+document.querySelectorAll('.add-answer').forEach(button => {
+    button.addEventListener('click', (event) => {
+        const questionId = event.target.dataset.questionId;
+        addAnswerOption(questionId);
+    });
+});const API_BASE_URL = "http://localhost:8000/api/v1/tasks";
 
 async function fetchTasks() {
     const response = await fetch(API_BASE_URL);
