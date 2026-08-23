@@ -1,4 +1,70 @@
-const apiUrl = '/api/v1/quizzes';
+import axios from 'axios';
+
+const productList = document.getElementById('product-list');
+const checkoutList = document.getElementById('checkout-list');
+const totalPrice = document.getElementById('total-price');
+const checkoutButton = document.getElementById('checkout-button');
+
+let cart = []; // Array to hold cart items
+
+const fetchProducts = async () => {
+    try {
+        const response = await axios.get('/products');
+        displayProducts(response.data);
+    } catch (error) {
+        console.error("Error fetching products:", error);
+    }
+};
+
+const displayProducts = (products) => {
+    productList.innerHTML = '';
+    products.forEach(product => {
+        const productCard = document.createElement('div');
+        productCard.className = 'product-card';
+        productCard.innerHTML = `
+            <h2 class="product-title">${product.name}</h2>
+            <p>${product.description}</p>
+            <p class="product-price">$${product.price.toFixed(2)}</p>
+            <p>Stock: ${product.stock_quantity}</p>
+            <button onclick="addToCart(${product.id}, '${product.name}', ${product.price})">Add to Cart</button>
+        `;
+        productList.appendChild(productCard);
+    });
+};
+
+const addToCart = (id, name, price) => {
+    const item = { id, name, price, quantity: 1 };
+    cart.push(item);
+    updateCheckout();
+};
+
+const updateCheckout = () => {
+    checkoutList.innerHTML = '';
+    let total = 0;
+    cart.forEach(item => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'checkout-item';
+        itemDiv.innerHTML = `${item.name} - $${item.price.toFixed(2)} x ${item.quantity}`;
+        checkoutList.appendChild(itemDiv);
+        total += item.price * item.quantity;
+    });
+    totalPrice.innerHTML = `Total: $${total.toFixed(2)}`;
+};
+
+checkoutButton.addEventListener('click', async () => {
+    const items = cart.map(item => ({ product_id: item.id, quantity: item.quantity }));
+    try {
+        const response = await axios.post('/api/v1/checkout', { items });
+        alert(response.data.message);
+        cart = []; // Clear cart after successful checkout
+        updateCheckout();
+    } catch (error) {
+        console.error("Error during checkout:", error);
+        alert("Checkout failed. Please try again.");
+    }
+};
+
+fetchProducts();const apiUrl = '/api/v1/quizzes';
 
 document.addEventListener('DOMContentLoaded', () => {
     const quizForm = document.getElementById('quiz-form');
