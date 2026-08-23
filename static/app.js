@@ -1,4 +1,76 @@
-import axios from 'axios';
+const apiUrl = '/api/v1/quizzes';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const quizForm = document.getElementById('quiz-form');
+    quizForm.addEventListener('submit', createQuiz);
+});
+
+async function createQuiz(event) {
+    event.preventDefault();
+
+    const title = document.getElementById('quiz-title').value;
+    const questions = getQuestions();
+
+    const quizData = {
+        title: title,
+        questions: questions
+    };
+
+    try {
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(quizData)
+        });
+
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+
+        const result = await response.json();
+        alert(`Quiz created with ID: ${result.id}`);
+    } catch (error) {
+        console.error('Error creating quiz:', error);
+        alert('Failed to create quiz. Please try again.');
+    }
+}
+
+function getQuestions() {
+    const questions = [];
+    const questionElements = document.querySelectorAll('.question');
+
+    questionElements.forEach(questionElement => {
+        const questionText = questionElement.querySelector('.question-text').value;
+        const correctAnswerText = questionElement.querySelector('.correct-answer').value;
+
+        const question = {
+            text: questionText,
+            correct_answer: { text: correctAnswerText }
+        };
+
+        questions.push(question);
+    });
+
+    return questions;
+}
+
+function addQuestion() {
+    const questionsContainer = document.getElementById('questions-container');
+    const questionIndex = questionsContainer.children.length;
+
+    const questionHTML = `
+        <div class="question">
+            <input type="text" class="question-text" placeholder="Question ${questionIndex + 1}" required />
+            <input type="text" class="correct-answer" placeholder="Correct Answer" required />
+        </div>
+    `;
+
+    questionsContainer.insertAdjacentHTML('beforeend', questionHTML);
+}
+
+document.getElementById('add-question').addEventListener('click', addQuestion);import axios from 'axios';
 
 const productList = document.getElementById('product-list');
 
