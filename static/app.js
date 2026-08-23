@@ -1,3 +1,29 @@
+const orderItemsContainer = document.getElementById('order-items');
+
+function fetchOrderHistory() {
+    fetch('/api/v1/orders') // Assuming there's an endpoint to get order history
+        .then(response => response.json())
+        .then(orders => {
+            displayOrders(orders);
+        })
+        .catch(error => {
+            console.error('Error fetching order history:', error);
+        });
+}
+
+function displayOrders(orders) {
+    orderItemsContainer.innerHTML = '';
+    orders.forEach(order => {
+        const orderDiv = document.createElement('div');
+        orderDiv.className = 'order-item';
+        orderDiv.innerHTML = `
+            Order ID: ${order.id} - Total: $${order.total.toFixed(2)} - Date: ${new Date(order.date).toLocaleDateString()}
+        `;
+        orderItemsContainer.appendChild(orderDiv);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', fetchOrderHistory);
 const cartItemsContainer = document.getElementById('cart-items');
 const cartTotalContainer = document.getElementById('cart-total');
 const checkoutButton = document.getElementById('checkout-button');
