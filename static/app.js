@@ -1,4 +1,54 @@
-import React, { useState } from 'react';
+const productListContainer = document.getElementById('product-list');
+const searchInput = document.getElementById('search-input');
+
+function fetchProducts() {
+    fetch('/api/v1/products')
+        .then(response => response.json())
+        .then(products => {
+            displayProducts(products);
+        })
+        .catch(error => {
+            console.error('Error fetching products:', error);
+        });
+}
+
+function displayProducts(products) {
+    productListContainer.innerHTML = '';
+    products.forEach(product => {
+        const productDiv = document.createElement('div');
+        productDiv.className = 'product-item';
+        productDiv.innerHTML = `
+            <div>
+                <strong>${product.name}</strong><br>
+                ${product.description}<br>
+                Price: $${product.price.toFixed(2)}<br>
+                Stock: ${product.stock_quantity}
+            </div>
+            <button onclick="addToCart(${product.id})">Add to Cart</button>
+        `;
+        productListContainer.appendChild(productDiv);
+    });
+}
+
+function addToCart(productId) {
+    // Logic to add the product to the shopping cart
+    alert(`Product ${productId} added to cart!`);
+}
+
+searchInput.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase();
+    const productItems = document.querySelectorAll('.product-item');
+    productItems.forEach(item => {
+        const productName = item.querySelector('strong').innerText.toLowerCase();
+        if (productName.includes(query)) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', fetchProducts);import React, { useState } from 'react';
 import axios from 'axios';
 
 const CreateQuiz = () => {
