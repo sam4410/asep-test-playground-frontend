@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #F6FBFA;
+            color: #0F2624;
+        }
+        .checkout-container {
+            margin: 20px;
+            padding: 20px;
+            border: 1px solid #DCEFEC;
+            border-radius: 8px;
+            background-color: #FFFFFF;
+        }
+        .total {
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .success-message {
+            color: #16A34A;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Checkout</h1>
+    <div class="checkout-container">
+        <div id="checkout-list"></div>
+        <div class="total" id="total-price"></div>
+        <button id="confirm-checkout-button">Confirm Checkout</button>
+        <div id="checkout-message" class="success-message"></div>
+    </div>
+    <script>
+        let cartItems = []; // This should be populated with actual cart items
+
+        async function fetchCartItems() {
+            const response = await fetch('/api/v1/cart/items?user_id=1'); // Replace with actual user ID
+            cartItems = await response.json();
+            const checkoutList = document.getElementById('checkout-list');
+            let totalPrice = 0;
+            cartItems.forEach(item => {
+                const checkoutItem = document.createElement('div');
+                checkoutItem.className = 'checkout-item';
+                checkoutItem.innerHTML = `
+                    <p>${item.product.name} - Quantity: ${item.quantity}</p>
+                    <input type="number" value="${item.quantity}" min="1" onchange="updateQuantity(${item.product.id}, this.value)">
+                `;
+                checkoutList.appendChild(checkoutItem);
+                totalPrice += item.product.price * item.quantity;
+            });
+            document.getElementById('total-price').innerText = `Total: $${totalPrice.toFixed(2)}`;
+        }
+
+        function updateQuantity(productId, quantity) {
+            const item = cartItems.find(item => item.product.id === productId);
+            if (item) {
+                item.quantity = parseInt(quantity);
+                fetchCartTotal();
+            }
+        }
+
+        async function fetchCartTotal() {
+            const response = await fetch('/api/v1/cart/total', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ items: cartItems })
+            });
+            const total = await response.json();
+            document.getElementById('total-price').innerText = `Total: $${total.toFixed(2)}`;
+        }
+
+        document.getElementById('confirm-checkout-button').addEventListener('click', async () => {
+            const response = await fetch('/api/v1/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    user_id: 1, // Replace with actual user ID
+                    cart_items: cartItems.map(item => ({
+                        product_id: item.product.id,
+                        quantity: item.quantity
+                    }))
+                })
+            });
+            const result = await response.json();
+            document.getElementById('checkout-message').innerText = result.message;
+        });
+
+        fetchCartItems();
+    </script>
+</body>
+</html>
