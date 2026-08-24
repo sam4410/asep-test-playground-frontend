@@ -1,4 +1,29 @@
-const quizId = 'some-quiz-id'; // Replace with actual quiz ID
+document.getElementById('quizForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+    
+    const title = document.getElementById('title').value;
+    const questions = document.getElementById('questions').value;
+    
+    try {
+        const response = await fetch('/quizzes/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ title, questions: JSON.parse(questions) }),
+            params: { teacher_id: '123e4567-e89b-12d3-a456-426614174000' } // Replace with actual teacher ID
+        });
+        
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        
+        const data = await response.json();
+        alert('Quiz created successfully: ' + data.title);
+    } catch (error) {
+        alert('Error creating quiz: ' + error.message);
+    }
+});const quizId = 'some-quiz-id'; // Replace with actual quiz ID
 let answers = {};
 
 async function fetchQuiz() {
