@@ -1,4 +1,4 @@
-const apiUrl = '/api/quizzes/';
+// This file is reserved for future JavaScript functionalities. Currently, all scripts are in index.html.const apiUrl = '/api/quizzes/';
 
 document.addEventListener('DOMContentLoaded', () => {
     loadQuizResults();
