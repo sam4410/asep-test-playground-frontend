@@ -1,4 +1,25 @@
-const apiUrl = '/api/tasks/';
+const apiUrl = '/api/quizzes/';
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadQuizResults();
+});
+
+async function loadQuizResults() {
+    const response = await fetch(apiUrl);
+    const quizzes = await response.json();
+    const quizResultsContainer = document.getElementById('quizResults');
+    quizResultsContainer.innerHTML = '';
+    quizzes.forEach(quiz => {
+        const quizResult = document.createElement('div');
+        quizResult.className = 'quiz-result';
+        quizResult.innerHTML = `
+            <h3>${quiz.title}</h3>
+            <p>Status: ${quiz.status}</p>
+            <p>Score: ${quiz.score || 'N/A'}</p>
+        `;
+        quizResultsContainer.appendChild(quizResult);
+    });
+}const apiUrl = '/api/tasks/';
 
 document.addEventListener('DOMContentLoaded', () => {
     loadTasks();
