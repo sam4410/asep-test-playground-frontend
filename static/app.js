@@ -1,4 +1,41 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import axios from 'axios';
+
+const HabitLogger = () => {
+    const [habitName, setHabitName] = useState('');
+    const [logDate, setLogDate] = useState('');
+    const [message, setMessage] = useState('');
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            const response = await axios.post('/api/habits/log', {
+                user_id: 'user-id-placeholder', // Replace with actual user ID
+                habit_name: habitName,
+                log_date: logDate
+            });
+            setMessage(`Habit logged successfully: ${response.data.habit_name}`);
+            setHabitName('');
+            setLogDate('');
+        } catch (error) {
+            setMessage('Failed to log habit');
+        }
+    };
+
+    return (
+        <div>
+            <h1>Log Your Habit</h1>
+            <form onSubmit={handleSubmit}>
+                <input type="text" value={habitName} onChange={(e) => setHabitName(e.target.value)} placeholder="Habit Name" required />
+                <input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} required />
+                <button type="submit">Log Habit</button>
+            </form>
+            {message && <div>{message}</div>}
+        </div>
+    );
+};
+
+export default HabitLogger;import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './App.css'; // Assuming you will create a CSS file for styling
 
