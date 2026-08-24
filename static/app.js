@@ -1,4 +1,36 @@
-import React, { useState } from 'react';
+document.getElementById('quizForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+    
+    const title = document.getElementById('title').value;
+    const questions = document.getElementById('questions').value;
+    
+    const quizData = {
+        title: title,
+        questions: JSON.parse(questions)
+    };
+    
+    try {
+        const response = await fetch('/quizzes/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(quizData),
+            params: {
+                teacher_id: 'some-teacher-id' // Replace with actual teacher ID
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to create quiz');
+        }
+        
+        const result = await response.json();
+        alert('Quiz created successfully: ' + result.title);
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+});import React, { useState } from 'react';
 import axios from 'axios';
 
 const HabitLogger = () => {
