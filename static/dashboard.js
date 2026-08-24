@@ -1,5 +1,48 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+
+const HabitStreakDisplay = ({ userId }) => {
+    const [habits, setHabits] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const fetchHabits = async () => {
+            try {
+                const response = await axios.get(`/api/habits/?user_id=${userId}`);
+                setHabits(response.data);
+            } catch (err) {
+                setError('Failed to fetch habits');
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchHabits();
+    }, [userId]);
+
+    if (loading) return <div>Loading...</div>;
+    if (error) return <div>{error}</div>;
+
+    return (
+        <div>
+            <h2>Your Habit Streaks</h2>
+            <ul>
+                {habits.map(habit => (
+                    <li key={habit.id}>
+                        <strong>{habit.habit_name}</strong>: {habit.streak_count} day streak
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+};
+
+export default HabitStreakDisplay;
+
+// Usage example in another component
+// <HabitStreakDisplay userId="user-id-placeholder" /> // Replace with actual user ID
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import './Dashboard.css'; // Assuming you will create a CSS file for styling
 
 const Dashboard = () => {
