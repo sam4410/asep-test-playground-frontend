@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "plugins": [
+      "@clerk/expo",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "apiUrl": "http://localhost:8000"
+    }
+  }
+}
