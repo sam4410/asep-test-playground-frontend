@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StreakForge — Build Better Habits</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: '#10B981',
+          background: '#F6FBF8',
+          card: '#FFFFFF',
+          text: '#0F2A20',
+          subtext: '#5B7A6E',
+          border: '#DCEEE5',
+          success: '#16A34A',
+          danger: '#EF4444',
+        },
+        fontFamily: {
+          heading: ['Poppins', 'sans-serif'],
+          body: ['Inter', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F6FBF8; color: #0F2A20; }
+  h1, h2, h3, .heading { font-family: 'Poppins', sans-serif; }
+  .toast { animation: slideIn .25s ease-out, fadeOut .4s ease-in 2.6s forwards; }
+  @keyframes slideIn { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateY(-8px); } }
+  .heat-cell { transition: transform .15s ease; }
+  .heat-cell:hover { transform: scale(1.15); }
+</style>
+</head>
+<body class="min-h-screen bg-background text-text">
+
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+
+<!-- LANDING PAGE -->
+<div id="landing-page" class="min-h-screen flex flex-col">
+  <nav class="flex items-center justify-between px-6 py-5 max-w-6xl mx-auto w-full">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🔥</span>
+      <span class="heading text-xl font-bold text-text">StreakForge</span>
+    </div>
+    <button onclick="showAuth('login')" class="text-sm font-medium text-primary hover:underline">Sign in</button>
+  </nav>
+  <div class="flex-1 flex items-center justify-center px-6">
+    <div class="max-w-xl text-center">
+      <div class="text-6xl mb-4">🌱</div>
+      <h1 class="heading text-4xl font-extrabold mb-4 text-text">Build habits that stick.</h1>
+      <p class="text-subtext text-lg mb-8">Track daily routines, watch your streaks grow, and celebrate progress with a calm, encouraging dashboard — no guilt, just momentum.</p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="showAuth('signup')" class="bg-primary text-white font-semibold px-6 py-3 rounded-xl shadow hover:opacity-90 transition">Get Started Free</button>
+        <button onclick="showAuth('login')" class="bg-white border border-border text-text font-semibold px-6 py-3 rounded-xl hover:bg-gray-50 transition">Sign In</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="hidden fixed inset-0 bg-black/30 z-40 flex items-center justify-center p-4">
+  <div class="bg-card rounded-2xl shadow-xl w-full max-w-sm p-6 border border-border">
+    <div class="flex justify-between items-center mb-4">
+      <h2 id="auth-title" class="heading text-xl font-bold">Welcome back</h2>
+      <button onclick="closeAuth()" class="text-subtext hover:text-text">✕</button>
+    </div>
+    <form id="auth-form" class="space-y-3" onsubmit="handleAuthSubmit(event)">
+      <div>
+        <label class="text-sm text-subtext">Email</label>
+        <input type="email" id="auth-email" required class="w-full mt-1 px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+      </div>
+      <div>
+        <label class="text-sm text-subtext">Password</label>
+        <input type="password" id="auth-password" required minlength="8" class="w-full mt-1 px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+      </div>
+      <p id="auth-error" class="text-danger text-sm hidden"></p>
+      <button type="submit" class="w-full bg-primary text-white font-semibold py-2.5 rounded-lg hover:opacity-90 transition">Continue</button>
+    </form>
+    <p class="text-sm text-subtext mt-4 text-center">
+      <span id="auth-toggle-text">Don't have an account?</span>
+      <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-primary font-medium hover:underline">Sign up</button>
+    </p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-page" class="hidden min-h-screen">
+  <nav class="bg-card border-b border-border px-6 py-4">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🔥</span>
+        <span class="heading text-xl font-bold">StreakForge</span>
+      </div>
+      <button onclick="logout()" class="text-sm text-subtext hover:text-danger font-medium">Log out</button>
+    </div>
+  </nav>
+
+  <div class="max-w-5xl mx-auto px-6 py-8">
+
+    <!-- Setup Banner -->
+    <div id="setup-banner" class="hidden bg-primary/10 border border-primary/30 rounded-xl px-5 py-4 mb-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">✨</span>
+        <div>
+          <p class="font-semibold text-text">Let's build your first habit</p>
+          <p class="text-sm text-subtext">Add something small and doable — you can always edit it later.</p>
+        </div>
+      </div>
+      <button onclick="openAddDialog()" class="bg-primary text-white text-sm font-semibold px-4 py-2 rounded-lg hover:opacity-90">Add Habit</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div class="bg-card border border-border rounded-xl p-5">
+        <p class="text-subtext text-sm mb-1">Active Habits</p>
+        <p id="stat-active" class="heading text-3xl font-bold text-text">0</p>
+      </div>
+      <div class="bg-card border border-border rounded-xl p-5">
+        <p class="text-subtext text-sm mb-1">Completed Today</p>
+        <p id="stat-today" class="heading text-3xl font-bold text-text">0/0</p>
+      </div>
+      <div class="bg-card border border-border rounded-xl p-5">
+        <p class="text-subtext text-sm mb-1">Overall Completion</p>
+        <p id="stat-overall" class="heading text-3xl font-bold text-success">0%</p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="heading text-2xl font-bold">Your Habits</h2>
+      <button onclick="openAddDialog()" class="bg-primary text-white text-sm font-semibold px-4 py-2 rounded-lg hover:opacity-90 flex items-center gap-1">
+        <span>+</span> Add Habit
+      </button>
+    </div>
+
+    <div id="habits-list" class="space-y-4"></div>
+
+    <div id="empty-state" class="hidden text-center py-16">
+      <div class="text-5xl mb-3">🌿</div>
+      <p class="text-subtext">No habits yet. Start your first streak today!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADD HABIT DIALOG -->
+<div id="add-habit-dialog" class="hidden fixed inset-0 bg-black/30 z-40 flex items-center justify-center p-4">
+  <div class="bg-card rounded-2xl shadow-xl w-full max-w-sm p-6 border border-border">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="heading text-xl font-bold">New Habit</h2>
+      <button onclick="closeAddDialog()" class="text-subtext hover:text-text">✕</button>
+    </div>
+    <form onsubmit="handleAddHabit(event)" class="space-y-3">
+      <div>
+        <label class="text-sm text-subtext">Habit name</label>
+        <input id="add-habit-name" required maxlength="200" placeholder="e.g. Drink water" class="w-full mt-1 px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+      </div>
+      <div>
+        <label class="text-sm text-subtext">Target frequency (times per week)</label>
+        <input id="add-habit-frequency" type="number" min="1" max="7" value="7" required class="w-full mt-1 px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+      </div>
+      <button type="submit" class="w-full bg-primary text-white font-semibold py-2.5 rounded-lg hover:opacity-90 transition">Create Habit</button>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT HABIT DIALOG -->
+<div id="edit-habit-dialog" class="hidden fixed inset-0 bg-black/30 z-40 flex items-center justify-center p-4">
+  <div class="bg-card rounded-2xl shadow-xl w-full max-w-sm p-6 border border-border">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="heading text-xl font-bold">Edit Habit</h2>
+      <button onclick="closeEditDialog()" class="text-subtext hover:text-text">✕</button>
+    </div>
+    <form onsubmit="handleEditHabit(event)" class="space-y-3">
+      <input type="hidden" id="edit-habit-id" />
+      <div>
+        <label class="text-sm text-subtext">Habit name</label>
+        <input
