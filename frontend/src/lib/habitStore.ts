@@ -1,8 +1,7 @@
 /**
  * localStorage-backed repository for habits and daily completion records.
  *
- * Data model:
- * - Habit: metadata about a habit the user wants to build.
+ * Data model: * - Habit: metadata about a habit the user wants to build.
  * - CompletionRecord: a map of dateKey (YYYY-MM-DD, local timezone) -> boolean
  *   stored per habit, allowing editing/logging of past days without
  *   breaking streak logic (see lib/streak.ts).
