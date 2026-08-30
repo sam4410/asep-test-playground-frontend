@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { habitStore, type Habit } from "../src/lib/habitStore";
 import { computeCurrentStreak, computeLastNDays } from "../src/lib/streak";
 import HabitForm, { type HabitFormValues } from "./HabitForm";
+import HistoryDots from "./HistoryDots";
 
 interface HabitListProps {
   /** Called whenever habits change (add/edit/delete) so parents can refresh. */
@@ -83,7 +84,6 @@ export default function HabitList({ onChange }: HabitListProps) {
         {habits.map((habit) => {
           const completions = habitStore.getCompletionsForHabit(habit.id);
           const streak = computeCurrentStreak(completions);
-          const last7 = computeLastNDays(completions, 7);
           const isEditing = editingId === habit.id;
           const isConfirmingDelete = pendingDeleteId === habit.id;
 
@@ -111,18 +111,10 @@ export default function HabitList({ onChange }: HabitListProps) {
                         )}
                       </div>
                       <div className="mt-2 flex items-center gap-1">
-                        {last7.map((day) => (
-                          <span
-                            key={day.date}
-                            title={day.date}
-                            className={
-                              "h-2.5 w-2.5 rounded-full border " +
-                              (day.completed
-                                ? "border-primary bg-primary"
-                                : "border-border bg-transparent")
-                            }
-                          />
-                        ))}
+                        <HistoryDots
+                          habitId={habit.id}
+                          onChange={refresh}
+                        />
                       </div>
                     </div>
 
