@@ -64,7 +64,6 @@ export default function SettingsPage() {
       const saved = await updateSettings(update);
       setSettings(saved);
     } catch (err) {
-      setSettings(settings);
       setError(
         err instanceof Error ? err.message : "Failed to save your changes."
       );
@@ -117,6 +116,44 @@ export default function SettingsPage() {
       </header>
 
       {error && (
+        <p className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-subtext">
+          Appearance
+        </h2>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label htmlFor="theme" className="text-sm font-medium text-text">
+            Theme
+          </label>
+          <select
+            id="theme"
+            value={settings.theme}
+            disabled={saving}
+            onChange={(e) => handleUpdate({ theme: e.target.value })}
+          >
+            {THEME_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button 
+          onClick={handleReset} 
+          className="mt-4 rounded-md bg-danger text-white py-2 px-4"
+          disabled={saving}
+        >
+          Reset
+        </button>
+      </section>
+    </div>
+  );
+}      {error && (
         <p className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
           {error}
         </p>
