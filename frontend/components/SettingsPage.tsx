@@ -9,6 +9,73 @@ import {
   type SettingsUpdate,
 } from "../src/lib/settingsClient";
 import ReminderSettings from "./ReminderSettings";
+import TimePicker from "./TimePicker"; // Importing the new TimePicker component
+
+const THEME_OPTIONS = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+];
+
+const LANGUAGE_OPTIONS = [
+  { value: "en", label: "English" },
+  { value: "es", label: "Español" },
+  { value: "fr", label: "Français" },
+];
+
+type LoadState = "loading" | "ready" | "error";
+
+/**
+ * Full settings screen: account preferences (theme, language, timezone,
+ * notifications) backed by the /settings API, plus a danger zone for
+ * resetting preferences and a link out to the existing per-habit
+ * ReminderSettings component so reminder scheduling stays configurable
+ * from the same place.
+ */
+export default function SettingsPage() {
+  const [settings, setSettings] = useState<SettingsResponse | null>(
+    getCachedSettings()
+  );
+  const [loadState, setLoadState] = useState<LoadState>(
+    settings ? "ready" : "loading"
+  );
+  const [resetTime, setResetTime] = useState<string>("08:00"); // Default reset time
+
+  useEffect(() => {
+    if (loadState === "loading") {
+      fetchSettings().then((fetchedSettings) => {
+        setSettings(fetchedSettings);
+        setLoadState("ready");
+      }).catch(() => {
+        setLoadState("error");
+      });
+    }
+  }, [loadState]);
+
+  const handleResetTimeChange = (time: string) => {
+    setResetTime(time);
+  };
+
+  return (
+    <div className="settings-page">
+      <h1 className="font-heading text-2xl">Settings</h1>
+      <div className="flex flex-col gap-4">
+        <TimePicker 
+          label="Daily Habit Reset Time" 
+          value={resetTime} 
+          onChange={handleResetTimeChange} 
+        />
+        <ReminderSettings habits={habitStore.getAll()} />
+      </div>
+    </div>
+  );
+}
+  resetSettings,
+  updateSettings,
+  type SettingsResponse,
+  type SettingsUpdate,
+} from "../src/lib/settingsClient";
+import ReminderSettings from "./ReminderSettings";
 
 const THEME_OPTIONS = [
   { value: "light", label: "Light" },
