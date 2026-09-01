@@ -2,10 +2,12 @@ import os
 import pytest
 from playwright.async_api import Page, async_playwright
 import asyncio
+
 @pytest.fixture(scope="session")
 async def playwright():
     async with async_playwright() as p:
         yield p
+
 @pytest.mark.parametrize("theme", ["light", "dark", "system"])
 async def test_settings_page(playwright, theme: str):
     base_url = os.environ.get("BASE_URL", "http://127.0.0.1:8000")
@@ -34,6 +36,7 @@ async def test_settings_page(playwright, theme: str):
     # Verify reset
     assert await theme_selector.input_value() == "light"  # Assuming reset returns to light theme
     await browser.close()
+
 @pytest.mark.parametrize("notifications", [False, True])
 async def test_settings_page_notifications(playwright, notifications: bool):
     base_url = os.environ.get("BASE_URL", "http://127.0.0.1:8000")
@@ -59,6 +62,14 @@ async def test_settings_page_notifications(playwright, notifications: bool):
     await page.click("text=Save")
 
     # Check for success message
+    await page.wait_for_selector("text=Settings saved successfully")
+
+    # Reset settings
+    await page.click("text=Reset")
+    await page.wait_for_selector("text=Settings reset to default")  # Adjust based on actual reset message
+    await browser.close()    # Verify reset
+    # Removed incorrect reference to theme_selector
+    await browser.close()    # Check for success message
     await page.wait_for_selector("text=Settings saved successfully")
 
     # Reset settings
