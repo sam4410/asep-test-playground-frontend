@@ -1,28 +1,61 @@
-import { useEffect, useState } from "react";
-import { habitStore } from "../src/lib/habitStore";
+import React, { useEffect, useState } from "react";
 import {
-  fetchSettings,
-  getCachedSettings,
   resetSettings,
   updateSettings,
   type SettingsResponse,
   type SettingsUpdate,
 } from "../src/lib/settingsClient";
+import { StyleSheet, View, Text, Switch } from 'react-native';
 import ReminderSettings from "./ReminderSettings";
+import TimePicker from "./TimePicker"; // Importing the new TimePicker component
 
+  updateSettings,
+  type SettingsResponse,
+  type SettingsUpdate,
 const THEME_OPTIONS = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
   { value: "system", label: "System" },
 ];
 
-const LANGUAGE_OPTIONS = [
-  { value: "en", label: "English" },
-  { value: "es", label: "Español" },
-  { value: "fr", label: "Français" },
-];
+const COLORS = {
+  primary: '#4A90E2',
+  background: '#F5F7FA',
+  card: '#FFFFFF',
+  text: '#333333',
+  subtext: '#7F8C8D',
+  border: '#D1D1D1',
+  success: '#28A745',
+  danger: '#DC3545',
+};
 
 type LoadState = "loading" | "ready" | "error";
+
+/**
+  { value: "system", label: "System" },
+];
+
+const LANGUAGE_OPTIONS = [
+export default function SettingsPage() {
+  const [settings, setSettings] = useState<SettingsResponse | null>(
+    getCachedSettings()
+  );
+  const [loadState, setLoadState] = useState<LoadState>(
+    settings ? "ready" : "loading"
+  );
+  const [resetTime, setResetTime] = useState<string>("08:00"); // Default reset time
+  const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(false); // State for notifications
+  const [theme, setTheme] = useState<string>("light"); // Default theme
+
+  const handleToggleNotifications = (value: boolean) => {
+    setNotificationsEnabled(value);
+  };
+
+  useEffect(() => {
+    if (loadState === "loading") {
+      fetchSettings().then((fetchedSettings) => {
+        setSettings(fetchedSettings);
+        setLoadState("ready");
 
 /**
  * Full settings screen: account preferences (theme, language, timezone,
@@ -47,13 +80,29 @@ export default function SettingsPage() {
       setLoadState("loading");
       try {
         const freshSettings = await fetchSettings();
-        setSettings(freshSettings);
-        setLoadState("ready");
-      } catch (err) {
-        setLoadState("error");
-        setError(err instanceof Error ? err.message : "Failed to load settings.");
-      }
-    }
+      <div className="settings-page">
+        <h1 className="font-heading text-2xl">Settings</h1>
+        <div className="flex flex-col gap-4">
+          <TimePicker 
+            label="Daily Habit Reset Time" 
+            value={resetTime} 
+            onChange={handleResetTimeChange} 
+          />
+          <ReminderSettings habits={habitStore.getAll()} />
+          <div className="flex items-center">
+            <label className="mr-2 text-text">Enable Notifications:</label>
+            <Switch 
+              value={notificationsEnabled}
+              onValueChange={handleToggleNotifications} 
+              trackColor={{ false: COLORS.border, true: COLORS.primary }}
+              thumbColor={notificationsEnabled ? COLORS.card : COLORS.border}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+}    }
     loadSettings();
   }, []);
 
